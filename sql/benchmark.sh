@@ -21,6 +21,10 @@ DB_TYPE=sqlite benchmark ./play
 
 echo ""
 
-echo -n "SQL - PostgreSQL - "
+psql=$(command -v psql || echo "$(brew --prefix postgresql@18)/bin/psql")
+pg_version=$(PGPASSWORD="${PG_PASSWORD}" "$psql" -h "${PG_HOST:-localhost}" \
+  -p "${PG_PORT:-5432}" -U "${PG_USER:-postgres}" -d postgres \
+  -tAc 'SHOW server_version' 2>/dev/null)
+echo -n "SQL - PostgreSQL - PostgreSQL ${pg_version:-unknown}, "
 go list -m github.com/lib/pq
 DB_TYPE=postgres benchmark ./play

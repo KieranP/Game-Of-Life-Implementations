@@ -74,7 +74,7 @@ static const uint32_t WorldHeight = 40;
 
 @end
 
-int main(int argc, const char * argv[]) {
+int main(void) {
   [Play run];
   return 0;
 }

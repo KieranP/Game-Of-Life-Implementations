@@ -96,8 +96,8 @@ public class World {
     return x.toString() + "-" + y.toString();
 
     // The following is slower
-    // string[] parts = [x.toString(), "-", y.toString()];
-    // return string:'join("", ...parts);
+    // string[] parts = [x.toString(), y.toString()];
+    // return string:'join("-", ...parts);
   }
 
   private function cellAt(int:Unsigned32 x, int:Unsigned32 y) returns Cell? {
@@ -108,8 +108,7 @@ public class World {
   private function populateCells() returns error? {
     foreach int y in 0 ..< self.height {
       foreach int x in 0 ..< self.width {
-        float randValue = random:createDecimal();
-        boolean alive = randValue <= 0.2;
+        boolean alive = random:createDecimal() <= 0.2;
         _ = check self.addCell(<int:Unsigned32>x, <int:Unsigned32>y, alive);
       }
     }

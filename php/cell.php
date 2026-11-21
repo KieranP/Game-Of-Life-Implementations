@@ -18,7 +18,7 @@ final class Cell {
 
   public function aliveNeighbours(): int {
     // The following is slower
-    // return count(array_filter($this->neighbours, function($n) { return $n->alive; }));
+    // return array_reduce($this->neighbours, function($count, $n) { return $count + $n->alive; }, 0);
 
     // The following is the fastest
     $aliveNeighbours = 0;

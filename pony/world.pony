@@ -58,10 +58,23 @@ class World
     tick = tick + 1
 
   fun ref render(): String ref =>
+    // The following is slower
+    // var rendering = String
+    // for y in Range[U32].till(0, _height) do
+    //   for x in Range[U32].till(0, _width) do
+    //     try
+    //       let cell = _cell_at(x, y)?
+    //       rendering = rendering + cell.to_char()
+    //     end
+    //   end
+    //   rendering = rendering + "\n"
+    // end
+    // rendering
+
     // The following is the fastest
     let rendering = String(((_width * _height) + _height).usize())
-    for y in Range[U32](0, _height) do
-      for x in Range[U32](0, _width) do
+    for y in Range[U32].till(0, _height) do
+      for x in Range[U32].till(0, _width) do
         try
           let cell = _cell_at(x, y)?
           rendering.append(cell.to_char())
@@ -73,8 +86,8 @@ class World
 
     // The following is slower
     // let rendering: Array[String] = []
-    // for y in Range[U32](0, _height) do
-    //   for x in Range[U32](0, _width) do
+    // for y in Range[U32].till(0, _height) do
+    //   for x in Range[U32].till(0, _width) do
     //     try
     //       let cell = _cell_at(x, y)?
     //       rendering.push(cell.to_char())
@@ -89,7 +102,7 @@ class World
     x.string() + "-" + y.string()
 
     // The following is slower
-    // String.join([x.string(); "-"; y.string()].values())
+    // "-".join([x; y].values())
 
   fun ref _cell_at(x: U32, y: U32): Cell ref ? =>
     let key = _make_key(x, y)
@@ -97,8 +110,8 @@ class World
 
   fun ref _populate_cells() =>
     let rand = Rand(Time.nanos())
-    for y in Range[U32](0, _height) do
-      for x in Range[U32](0, _width) do
+    for y in Range[U32].till(0, _height) do
+      for x in Range[U32].till(0, _width) do
         let alive = rand.real() <= 0.2
         _add_cell(x, y, alive)
       end

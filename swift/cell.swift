@@ -1,4 +1,4 @@
-final public class Cell {
+public final class Cell {
   public let x: UInt32
   public let y: UInt32
   public var alive: Bool

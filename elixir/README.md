@@ -10,13 +10,13 @@ brew install elixir
 
 ```bash
 rm -f *.beam
-elixirc cell.ex world.ex
+elixirc cell.ex world.ex play.ex
 ```
 
 ## Run
 
 ```bash
-elixir play.ex
+elixir -e "Play.run()"
 ```
 
 ## Notes

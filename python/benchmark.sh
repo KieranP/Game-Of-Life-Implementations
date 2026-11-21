@@ -2,8 +2,9 @@
 
 source ../helpers.sh
 
-echo -n "Python - Python3 - "
+echo -n "Python - CPython - "
 python3 --version | head -n 1
+compile python3 -m py_compile cell.py world.py play.py
 benchmark python3 play.py
 
 echo ""

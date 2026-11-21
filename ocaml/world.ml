@@ -39,7 +39,7 @@ class world ~width ~height =
 
       (* Then execute the determined action for all cells *)
       Hashtbl.iter (fun _ cell ->
-        Option.iter cell#set_alive cell#next_state
+        cell#set_alive (Option.value cell#next_state ~default:false)
       ) cells;
 
       tick <- tick + 1

@@ -13,8 +13,7 @@ class Cell:
 
   def alive_neighbours(self) -> int:
     # The following is slower
-    # filter_alive = lambda neighbour: neighbour.alive
-    # return len(list(filter(filter_alive, self.neighbours)))
+    # return sum(map(lambda neighbour: neighbour.alive, self.neighbours))
 
     # The following is the fastest
     alive_neighbours = 0

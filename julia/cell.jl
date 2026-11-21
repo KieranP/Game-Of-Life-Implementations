@@ -14,7 +14,7 @@ function cell_to_char(cell::Cell)
   cell.alive ? 'o' : ' '
 end
 
-function cell_alive_neighbours(cell::Cell)
+function cell_alive_neighbours(cell::Cell)::UInt32
   # The following is the fastest
   count(n -> n.alive, cell.neighbours)
 

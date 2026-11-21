@@ -35,7 +35,9 @@ type World(width: uint, height: uint) =
     | true, v -> Some v
     | _ -> None
 
-  let addCell (x: uint) (y: uint) (alive: bool) =
+  let addCell (x: uint) (y: uint) (alive: bool option) =
+    let alive = defaultArg alive false
+
     let existing = cellAt x y
     if existing.IsSome then
       raise(LocationOccupied(x, y))
@@ -51,7 +53,7 @@ type World(width: uint, height: uint) =
     for y in 0u..height-1u do
       for x in 0u..width-1u do
         let alive = random.NextDouble() <= 0.2
-        addCell x y alive
+        addCell x y (Some alive)
         |> ignore
 
   let prepopulateNeighbours () =
@@ -75,7 +77,7 @@ type World(width: uint, height: uint) =
     populateCells ()
     prepopulateNeighbours ()
 
-  member val Tick = 0u with get,set
+  member val Tick = 0u with get, private set
 
   member this.DoTick() =
     let cellValues = cells.Values
@@ -96,7 +98,7 @@ type World(width: uint, height: uint) =
 
     this.Tick <- this.Tick + 1u
 
-  member this.Render() =
+  member _.Render() =
     // The following is slower
     // let mutable rendering = ""
     // for y in 0u..height-1u do

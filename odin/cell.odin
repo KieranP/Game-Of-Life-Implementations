@@ -7,7 +7,7 @@ Cell :: struct {
   y: u32,
   alive: bool,
   next_state: Maybe(bool),
-  neighbours: [dynamic]^Cell
+  neighbours: [dynamic]^Cell,
 }
 
 new_cell :: proc(x: u32, y: u32, alive: bool = false) -> ^Cell {

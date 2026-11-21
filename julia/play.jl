@@ -1,4 +1,5 @@
 include("world.jl")
+using .Worlds
 using Printf
 
 const WORLD_WIDTH = UInt32(150)

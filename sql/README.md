@@ -39,6 +39,8 @@ PG_DATABASE=gol \
 
 - Set-based rather than imperative, so each tick is three `UPDATE`s (reset,
   scatter, flip) rather than a loop over cells (see tick.sql).
+- No support for unsigned integers; fallback to `INTEGER` (see `cells.x`/`y` in
+  init.sql).
 - No support for pointers/shared references (see `neighbours` in init.sql).
 - No support for continuous loops; fallback to a Go runner holding a single
   connection (see play.go).

@@ -10,7 +10,7 @@ data Cell = Cell
   , y :: !Word32
   , alive :: !Bool
   , neighbours :: ![String]
-  } deriving (Show)
+  }
 
 new :: Word32 -> Word32 -> Bool -> Cell
 new x y alive =

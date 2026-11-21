@@ -1,5 +1,5 @@
 // Build: rustc -O --edition 2024 -o sample sample.rs
-// Usage: ./sample [TIMEOUT] [CMD], e.g. ./sample 30 ./play
+// Usage: ./sample <TIMEOUT> <CMD> [ARGS...], e.g. ./sample 30 ./play
 
 use std::collections::HashMap;
 use std::env;
@@ -133,7 +133,7 @@ impl RssSampler {
             if now >= next_tick {
                 self.tick();
 
-                // Ticks that would overlap a slow sample are skipped, as setInterval does
+                // Ticks that would overlap a slow sample are skipped, not run back to back
                 let now = Instant::now();
                 while next_tick <= now {
                     next_tick += self.interval;
@@ -267,7 +267,7 @@ impl RssSampler {
         command
     }
 
-    // One ps call, the same source pidtree and pidusage read on macOS
+    // One ps call reads every process, so the tree and its RSS come from one snapshot
     fn list_processes() -> io::Result<HashMap<u32, ProcessInfo>> {
         let output = Self::tool("ps")
             .args(["-A", "-o", "pid=,ppid=,rss=,state="])
@@ -328,7 +328,7 @@ fn main() -> ExitCode {
         .and_then(|t| Duration::try_from_secs_f64(t).ok())
         .filter(|&t| Instant::now().checked_add(t).is_some());
     let (Some(timeout), Some(command)) = (timeout, args.next()) else {
-        eprintln!("Usage: {program} [TIMEOUT] [CMD]");
+        eprintln!("Usage: {program} <TIMEOUT> <CMD> [ARGS...]");
         return ExitCode::FAILURE;
     };
     let command_args: Vec<String> = args.collect();

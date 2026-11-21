@@ -48,8 +48,8 @@ https://docs.google.com/spreadsheets/d/1XF2xgN_T3FIeFjJ4iqM1NvcvMG6Zz3ytyJXbvEDV
 
 ## Running the Benchmarks
 
-Install each implementation's dependencies (see its README.md), plus
-`coreutils` for `timeout`, and `rust` for memory mode's `rustc`:
+Install each implementation's dependencies (see its README.md), plus `coreutils`
+for `timeout`, and `rust` for memory mode's `rustc`:
 
 ```
 brew install coreutils rust

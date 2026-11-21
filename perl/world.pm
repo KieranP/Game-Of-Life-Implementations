@@ -4,6 +4,17 @@ use experimental 'class';
 use lib './';
 use cell;
 
+class World::LocationOccupied {
+  use overload '""' => 'message';
+
+  field $x :param;
+  field $y :param;
+
+  method message(@) {
+    "LocationOccupied($x-$y)";
+  }
+}
+
 class World {
   field $width :param;
   field $height :param;
@@ -115,7 +126,7 @@ class World {
   method add_cell($x, $y, $alive = false) {
     my $existing = $self->&cell_at($x, $y);
     if ($existing) {
-      die "LocationOccupied($x-$y)";
+      die World::LocationOccupied->new(x => $x, y => $y);
     }
 
     my $cell = Cell->new(x => $x, y => $y, alive => $alive);
@@ -143,7 +154,7 @@ class World {
 
         my $neighbour = $self->&cell_at($nx, $ny);
         if ($neighbour) {
-          $cell->add_neighbour($neighbour);
+          push $cell->neighbours->@*, $neighbour;
         }
       }
     }

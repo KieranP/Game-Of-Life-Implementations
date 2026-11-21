@@ -1,16 +1,19 @@
 local World = require('world')
 
-local Play = {
-  WORLD_WIDTH = 150,
-  WORLD_HEIGHT = 40,
-  CLEAR_SCREEN = "\x1b[?2026h\x1b[H\x1b[2J",
-  SHOW_SCREEN = "\x1b[?2026l",
-}
+local WORLD_WIDTH = 150
+local WORLD_HEIGHT = 40
+local CLEAR_SCREEN = "\x1b[?2026h\x1b[H\x1b[2J"
+local SHOW_SCREEN = "\x1b[?2026l"
+
+local Play = {}
+
+-- Locals are private, and must be declared before their first call
+local _f
 
 function Play:run()
   local world = World:new(
-    self.WORLD_WIDTH,
-    self.WORLD_HEIGHT
+    WORLD_WIDTH,
+    WORLD_HEIGHT
   )
 
   local minimal = os.getenv("MINIMAL") == "1"
@@ -42,27 +45,27 @@ function Play:run()
     local avg_render = total_render / world.tick
 
     if not minimal then
-      io.write(self.CLEAR_SCREEN)
+      io.write(CLEAR_SCREEN)
     end
 
     print(
       string.format(
         "#%d - World Tick (L: %.3f; A: %.3f) - Rendering (L: %.3f; A: %.3f)",
         world.tick,
-        self:_f(lowest_tick),
-        self:_f(avg_tick),
-        self:_f(lowest_render),
-        self:_f(avg_render)
+        _f(lowest_tick),
+        _f(avg_tick),
+        _f(lowest_render),
+        _f(avg_render)
       )
     )
 
     if not minimal then
-      print(rendered .. self.SHOW_SCREEN)
+      print(rendered .. SHOW_SCREEN)
     end
   end
 end
 
-function Play:_f(value)
+function _f(value)
   -- seconds -> milliseconds
   return value * 1000
 end

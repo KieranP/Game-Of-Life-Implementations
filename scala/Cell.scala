@@ -9,7 +9,7 @@ class Cell(
   val neighbours = ArrayBuffer[Cell]()
 
   def toChar =
-    if alive then "o" else " "
+    if alive then 'o' else ' '
 
   def aliveNeighbours =
     // The following is slower

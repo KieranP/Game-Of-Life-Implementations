@@ -6,7 +6,7 @@ const Io = std.Io;
 const Cell = @import("cell.zig").Cell;
 
 // zig fmt: off
-const directions = [_]struct { i8, i8 }{
+const directions = [_]struct { i32, i32 }{
     .{ -1, 1 },  .{ 0, 1 },  .{ 1, 1 },  // above
     .{ -1, 0 },              .{ 1, 0 },  // sides
     .{ -1, -1 }, .{ 0, -1 }, .{ 1, -1 }, // below

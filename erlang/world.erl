@@ -5,9 +5,9 @@
 -export_type([world/0]).
 
 -record(world, {
-  tick = 0 :: integer(),
-  width :: integer(),
-  height :: integer(),
+  tick = 0 :: non_neg_integer(),
+  width :: non_neg_integer(),
+  height :: non_neg_integer(),
   cells = #{} :: #{string() => cell()}
 }).
 -type world() :: #world{}.
@@ -18,7 +18,7 @@
   {-1, -1}, {0, -1}, {1, -1} % below
 ]).
 
--spec new(integer(), integer()) -> world().
+-spec new(non_neg_integer(), non_neg_integer()) -> world().
 new(Width, Height) ->
   World = #world{
     width = Width,
@@ -87,21 +87,21 @@ render(World) ->
   %%   lists:seq(0, World#world.height - 1)
   %% ).
 
--spec tick(world()) -> integer().
+-spec tick(world()) -> non_neg_integer().
 tick(#world{tick = Tick}) -> Tick.
 
--spec make_key(integer(), integer()) -> string().
+-spec make_key(non_neg_integer(), non_neg_integer()) -> string().
 make_key(X, Y) ->
   %% The following is the fastest
   integer_to_list(X) ++ "-" ++ integer_to_list(Y).
 
   %% The following is slower
-  %% lists:concat([X, "-", Y]).
+  %% lists:append(lists:join("-", [integer_to_list(X), integer_to_list(Y)])).
 
   %% The following is slower
   %% lists:flatten(io_lib:format("~B-~B", [X, Y])).
 
--spec cell_at(world(), integer(), integer()) -> cell() | undefined.
+-spec cell_at(world(), non_neg_integer(), non_neg_integer()) -> cell() | undefined.
 cell_at(World, X, Y) ->
   Key = make_key(X, Y),
   maps:get(Key, World#world.cells, undefined).
@@ -112,7 +112,7 @@ populate_cells(World) ->
     fun(Y, YWorld) ->
       lists:foldl(
         fun(X, XWorld) ->
-          Alive = (rand:uniform() =< 0.2),
+          Alive = rand:uniform() =< 0.2,
           {NewWorld, _Success} = add_cell(XWorld, X, Y, Alive),
           NewWorld
         end,
@@ -124,7 +124,7 @@ populate_cells(World) ->
     lists:seq(0, World#world.height - 1)
   ).
 
--spec add_cell(world(), integer(), integer(), boolean()) -> {world(), boolean()}.
+-spec add_cell(world(), non_neg_integer(), non_neg_integer(), boolean()) -> {world(), boolean()}.
 add_cell(World, X, Y, Alive) ->
   Existing = cell_at(World, X, Y),
   case Existing of
@@ -137,7 +137,7 @@ add_cell(World, X, Y, Alive) ->
   NewWorld = World#world{cells = maps:put(Key, Cell, World#world.cells)},
   {NewWorld, true}.
 
--spec location_occupied(integer(), integer()) -> no_return().
+-spec location_occupied(non_neg_integer(), non_neg_integer()) -> no_return().
 location_occupied(X, Y) ->
   erlang:error(lists:flatten(io_lib:format("LocationOccupied(~B-~B)", [X, Y]))).
 

@@ -5,13 +5,14 @@ public class World(
   private val height: Int
 ) {
   public var tick = 0
+    private set
 
   private val cells = HashMap<String, Cell>()
 
   private class LocationOccupied(x: Int, y: Int):
     Exception("LocationOccupied($x-$y)")
 
-  companion object {
+  private companion object {
     private val DIRECTIONS = arrayOf(
       -1 to 1,  0 to 1,  1 to 1, // above
       -1 to 0,           1 to 0, // sides

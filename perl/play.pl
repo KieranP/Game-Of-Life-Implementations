@@ -8,15 +8,18 @@ class Play {
   use Time::HiRes qw(clock_gettime CLOCK_MONOTONIC);
   use List::Util qw(min);
 
-  use constant WORLD_WIDTH => 150;
-  use constant WORLD_HEIGHT => 40;
-  use constant CLEAR_SCREEN => "\x1b[?2026h\x1b[H\x1b[2J";
-  use constant SHOW_SCREEN => "\x1b[?2026l";
+  my $WORLD_WIDTH = 150;
+  my $WORLD_HEIGHT = 40;
+  my $CLEAR_SCREEN = "\x1b[?2026h\x1b[H\x1b[2J";
+  my $SHOW_SCREEN = "\x1b[?2026l";
+
+  # Lexical subs are private, and must be declared before their first call
+  my sub _f;
 
   sub run {
     my $world = World->new(
-      width => WORLD_WIDTH,
-      height => WORLD_HEIGHT,
+      width => $WORLD_WIDTH,
+      height => $WORLD_HEIGHT,
     );
 
     my $minimal = ($ENV{MINIMAL} // '') eq '1';
@@ -48,7 +51,7 @@ class Play {
       my $avg_render = $total_render / $world->tick;
 
       if (!$minimal) {
-        print CLEAR_SCREEN;
+        print $CLEAR_SCREEN;
       }
 
       printf(
@@ -61,7 +64,7 @@ class Play {
       );
 
       if (!$minimal) {
-        print $rendered . SHOW_SCREEN . "\n";
+        print $rendered . $SHOW_SCREEN . "\n";
       }
     }
   }

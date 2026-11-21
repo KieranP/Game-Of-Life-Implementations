@@ -58,6 +58,20 @@ pub fn render(world: World) -> String {
   })
 
   // The following is slower
+  // int.range(0, world.height, [], fn(rendering, y) {
+  //   let rendering =
+  //     int.range(0, world.width, rendering, fn(rendering, x) {
+  //       case cell_at(world, x, y) {
+  //         Ok(cell) -> [cell.to_char(cell), ..rendering]
+  //         Error(_) -> rendering
+  //       }
+  //     })
+  //   ["\n", ..rendering]
+  // })
+  // |> list.reverse()
+  // |> string.join("")
+
+  // The following is slower
   // int.range(0, world.height, string_tree.new(), fn(rendering, y) {
   //   int.range(0, world.width, rendering, fn(rendering, x) {
   //     case cell_at(world, x, y) {

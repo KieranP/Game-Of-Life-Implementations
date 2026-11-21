@@ -65,8 +65,6 @@ impl World {
     }
 
     pub fn render(&self) -> String {
-        let render_size = (self.width * self.height + self.height) as usize;
-
         // The following is slower
         // let mut rendering = String::new();
         // for y in 0..self.height {
@@ -81,6 +79,7 @@ impl World {
         // rendering
 
         // The following is slower
+        // let render_size = (self.width * self.height + self.height) as usize;
         // let mut rendering: Vec<char> = Vec::with_capacity(render_size);
         // for y in 0..self.height {
         //     for x in 0..self.width {
@@ -94,6 +93,7 @@ impl World {
         // String::from_iter(rendering)
 
         // The following is the fastest
+        let render_size = (self.width * self.height + self.height) as usize;
         let mut rendering = String::with_capacity(render_size);
         for y in 0..self.height {
             for x in 0..self.width {
@@ -107,6 +107,7 @@ impl World {
         rendering
 
         // The following is slower
+        // let render_size = (self.width * self.height + self.height) as usize;
         // let mut buffer = vec![0u8; render_size];
         // let mut idx: usize = 0;
         // for y in 0..self.height {

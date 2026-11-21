@@ -49,21 +49,8 @@ class World
   end
 
   def render
-    # The following is slower
-    # rendering = +""
-    # @height.times do |y|
-    #   @width.times do |x|
-    #     cell = cell_at(x, y)
-    #     if cell
-    #       rendering << cell.to_char
-    #     end
-    #   end
-    #   rendering << "\n"
-    # end
-    # rendering
-
     # The following is the fastest
-    rendering = []
+    rendering = +""
     @height.times do |y|
       @width.times do |x|
         cell = cell_at(x, y)
@@ -73,7 +60,20 @@ class World
       end
       rendering << "\n"
     end
-    rendering.join
+    rendering
+
+    # The following is slower
+    # rendering = []
+    # @height.times do |y|
+    #   @width.times do |x|
+    #     cell = cell_at(x, y)
+    #     if cell
+    #       rendering << cell.to_char
+    #     end
+    #   end
+    #   rendering << "\n"
+    # end
+    # rendering.join
 
     # The following is slower
     # rendering = StringIO.new

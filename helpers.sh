@@ -12,6 +12,9 @@ case "$1" in
 esac
 export MODE
 
+# Run a build step, printing its output and exiting only if it fails.
+# Interpreted languages pass a syntax check here instead (ruby -c, php -l, ...),
+# so COMPILEONLY=true still catches their syntax errors.
 function compile {
   output=$("$@" 2>&1)
   exit_code=$?

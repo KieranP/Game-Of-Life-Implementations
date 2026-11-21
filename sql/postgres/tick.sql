@@ -1,4 +1,5 @@
--- Wrap in same transaction to reduce commit overhead
+-- PostgreSQL already runs a multi-statement query as one transaction, so this
+-- BEGIN only mirrors sqlite/tick.sql
 BEGIN;
 
 -- Only alive cells contribute to neighbour counts and the neighbours relation

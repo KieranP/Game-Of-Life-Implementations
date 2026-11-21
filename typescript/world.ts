@@ -74,6 +74,21 @@ export class World {
     //   rendering.push("\n")
     // }
     // return rendering.join("")
+
+    // The following is slower
+    // const renderSize = this.#width * this.#height + this.#height
+    // const rendering: Array<string> = new Array(renderSize)
+    // let idx = 0
+    // for (let y = 0; y < this.#height; y++) {
+    //   for (let x = 0; x < this.#width; x++) {
+    //     const cell = this.#cellAt(x, y)
+    //     if (cell) {
+    //       rendering[idx++] = cell.toChar()
+    //     }
+    //   }
+    //   rendering[idx++] = "\n"
+    // }
+    // return rendering.join("")
   }
 
   #makeKey(x: number, y: number): string {

@@ -141,7 +141,7 @@ static NSArray<NSArray<NSNumber *> *> *Directions;
 - (void)populateCells {
   for (uint32_t y = 0; y < self.height; y++) {
     for (uint32_t x = 0; x < self.width; x++) {
-      BOOL alive = ((double)arc4random() / UINT32_MAX <= 0.2);
+      BOOL alive = (double)arc4random() / UINT32_MAX <= 0.2;
       [self addCellX:x y:y alive:alive];
     }
   }

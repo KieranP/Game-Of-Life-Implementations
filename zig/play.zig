@@ -1,5 +1,4 @@
 const std = @import("std");
-const Allocator = std.mem.Allocator;
 const Io = std.Io;
 const World = @import("world.zig").World;
 
@@ -9,12 +8,16 @@ pub const Play = struct {
     const clear_screen = "\x1b[?2026h\x1b[H\x1b[2J";
     const show_screen = "\x1b[?2026l";
 
-    pub fn run(allocator: Allocator, io: Io, minimal: bool) !void {
+    pub fn run(init: std.process.Init) !void {
+        const allocator = init.gpa;
+        const io = init.io;
         const world = try World.init(allocator, io, world_width, world_height);
         defer allocator.destroy(world);
         defer world.deinit();
 
         const stdout = Io.File.stdout();
+
+        const minimal = std.mem.eql(u8, init.environ_map.get("MINIMAL") orelse "", "1");
 
         if (!minimal) {
             const rendered = try world.render();
@@ -78,9 +81,5 @@ pub const Play = struct {
 };
 
 pub fn main(init: std.process.Init) !void {
-    const allocator = init.gpa;
-    const io = init.io;
-    const minimal = std.mem.eql(u8, init.environ_map.get("MINIMAL") orelse "", "1");
-
-    try Play.run(allocator, io, minimal);
+    try Play.run(init);
 }

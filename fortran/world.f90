@@ -14,9 +14,9 @@ module world_mod
   end type World
 
   integer, parameter :: DIRECTIONS(2,8) = reshape([ &
-    -1,  1,  0,  1,  1,  1, &
-    -1,  0,          1,  0, &
-    -1, -1,  0, -1,  1, -1  &
+    -1,  1,  0,  1,  1,  1, & ! above
+    -1,  0,          1,  0, & ! sides
+    -1, -1,  0, -1,  1, -1  & ! below
   ], shape(DIRECTIONS))
 
 contains

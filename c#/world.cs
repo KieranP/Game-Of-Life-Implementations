@@ -3,7 +3,7 @@ using System.Text;
 using System.Collections.Generic;
 
 public class World {
-  public uint Tick = 0;
+  public uint Tick { get; private set; } = 0;
 
   private readonly uint width;
   private readonly uint height;

@@ -1,5 +1,8 @@
+module Worlds
+
 include("cell.jl")
-using Random
+
+export World, world_tick, world_render
 
 mutable struct World
   tick::UInt32
@@ -96,19 +99,19 @@ function world_render(world::World)
   # The following is slower
   # render_size = world.width * world.height + world.height
   # rendering = Vector{UInt8}(undef, render_size)
-  # index = 1
+  # idx = 1
   # for y in UInt32(0):(world.height - UInt32(1))
   #   for x in UInt32(0):(world.width - UInt32(1))
   #     cell = world_cell_at(world, x, y)
   #     if cell !== nothing
-  #       rendering[index] = UInt8(cell_to_char(cell))
-  #       index += 1
+  #       rendering[idx] = UInt8(cell_to_char(cell))
+  #       idx += 1
   #     end
   #   end
-  #   rendering[index] = 0x0A
-  #   index += 1
+  #   rendering[idx] = 0x0A
+  #   idx += 1
   # end
-  # String(resize!(rendering, index - 1))
+  # String(resize!(rendering, idx - 1))
 end
 
 function world_make_key(x::UInt32, y::UInt32)
@@ -173,4 +176,6 @@ function world_prepopulate_neighbours(world::World)
       end
     end
   end
+end
+
 end

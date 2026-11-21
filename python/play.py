@@ -12,8 +12,8 @@ class Play:
   @classmethod
   def run(cls) -> None:
     world = World(
-      Play._WORLD_WIDTH,
-      Play._WORLD_HEIGHT,
+      width=cls._WORLD_WIDTH,
+      height=cls._WORLD_HEIGHT,
     )
 
     minimal = environ.get("MINIMAL") == "1"
@@ -44,16 +44,16 @@ class Play:
       avg_render = (total_render / world.tick)
 
       if not minimal:
-        print(Play._CLEAR_SCREEN, end="")
+        print(cls._CLEAR_SCREEN, end="")
 
       print(
         f"#{world.tick}"
-        f" - World Tick (L: {Play._f(lowest_tick):.3f}; A: {Play._f(avg_tick):.3f})"
-        f" - Rendering (L: {Play._f(lowest_render):.3f}; A: {Play._f(avg_render):.3f})"
+        f" - World Tick (L: {cls._f(lowest_tick):.3f}; A: {cls._f(avg_tick):.3f})"
+        f" - Rendering (L: {cls._f(lowest_render):.3f}; A: {cls._f(avg_render):.3f})"
       )
 
       if not minimal:
-        print(rendered + Play._SHOW_SCREEN)
+        print(rendered + cls._SHOW_SCREEN)
 
   @staticmethod
   def _f(value: float) -> float:

@@ -76,7 +76,7 @@ class Play {
     }
 };
 
-int main () {
+int main() {
   // Initialize the random seed generator
   std::srand(std::time(nullptr));
 

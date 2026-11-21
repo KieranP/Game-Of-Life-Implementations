@@ -23,12 +23,18 @@ run() ->
   loop(World, Minimal, 0, infinity, 0, infinity).
 
 loop(World, Minimal, TotalTick, LowestTick, TotalRender, LowestRender) ->
-  {TickTime, NewWorld} = timer:tc(world, dotick, [World], nanosecond),
+  TickStart = erlang:monotonic_time(nanosecond),
+  NewWorld = world:dotick(World),
+  TickFinish = erlang:monotonic_time(nanosecond),
+  TickTime = TickFinish - TickStart,
   NewTotalTick = TotalTick + TickTime,
   NewLowestTick = min(LowestTick, TickTime),
   AvgTick = NewTotalTick / world:tick(NewWorld),
 
-  {RenderTime, Rendered} = timer:tc(world, render, [NewWorld], nanosecond),
+  RenderStart = erlang:monotonic_time(nanosecond),
+  Rendered = world:render(NewWorld),
+  RenderFinish = erlang:monotonic_time(nanosecond),
+  RenderTime = RenderFinish - RenderStart,
   NewTotalRender = TotalRender + RenderTime,
   NewLowestRender = min(LowestRender, RenderTime),
   AvgRender = NewTotalRender / world:tick(NewWorld),

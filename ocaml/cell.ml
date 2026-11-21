@@ -1,5 +1,5 @@
 class cell x y ?(alive = false) () =
-  object (self)
+  object
     val x : int = x
     val y : int = y
     val mutable alive : bool = alive

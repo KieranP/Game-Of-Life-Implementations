@@ -8,24 +8,17 @@ pub mut:
   neighbours []&Cell
 }
 
-pub fn (self Cell) to_char() string {
-  return if self.alive { 'o' } else { ' ' }
+pub fn (c Cell) to_char() string {
+  return if c.alive { 'o' } else { ' ' }
 }
 
-pub fn (self Cell) alive_neighbours() u32 {
+pub fn (c Cell) alive_neighbours() u32 {
   // The following is the fastest
-  return u32(self.neighbours.count(it.alive))
-
-  // The following is slower
-  // return u32(
-  //   self.neighbours.filter(fn (neighbour &Cell) bool {
-  //     return neighbour.alive
-  //   }).len
-  // )
+  return u32(c.neighbours.count(it.alive))
 
   // The following is slower
   // mut alive_neighbours := u32(0)
-  // for _, neighbour in self.neighbours {
+  // for _, neighbour in c.neighbours {
   //   if neighbour.alive {
   //     alive_neighbours++
   //   }
@@ -34,9 +27,9 @@ pub fn (self Cell) alive_neighbours() u32 {
 
   // The following is slower
   // mut alive_neighbours := u32(0)
-  // count := self.neighbours.len
+  // count := c.neighbours.len
   // for i in 0..count {
-  //   neighbour := self.neighbours[i]
+  //   neighbour := c.neighbours[i]
   //   if neighbour.alive {
   //     alive_neighbours++
   //   }

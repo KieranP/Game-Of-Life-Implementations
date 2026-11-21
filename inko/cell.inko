@@ -53,13 +53,13 @@ type pub Cell {
     # The following is the fastest
     let mut alive_neighbours = 0
     let count = @neighbours.size
-    let mut num = 0
-    while num < count {
-      let neighbour = @neighbours.get(num)
-      if neighbour.ok? and neighbour.get.alive {
+    let mut i = 0
+    while i < count {
+      let neighbour = @neighbours.get(i).get
+      if neighbour.alive {
         alive_neighbours += 1
       }
-      num += 1
+      i += 1
     }
     alive_neighbours
   }

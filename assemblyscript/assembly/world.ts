@@ -103,8 +103,8 @@ export class World {
     // return x.toString() + "-" + y.toString()
 
     // The following is slower
-    // const parts: string[] = [x.toString(), "-", y.toString()]
-    // return parts.join("")
+    // const parts: string[] = [x.toString(), y.toString()]
+    // return parts.join("-")
   }
 
   private cellAt(x: u32, y: u32): Cell | null {

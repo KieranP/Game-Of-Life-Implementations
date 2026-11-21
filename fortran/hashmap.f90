@@ -64,7 +64,7 @@ contains
     allocate(map%entries(map%capacity))
   end function hashmap_new
 
-  ! Frees the entry table only; the caller owns the values
+  ! Frees the entry table and cached values array; the caller owns the cells
   subroutine hashmap_free(map)
     type(HashMap), intent(inout) :: map
 

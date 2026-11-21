@@ -102,7 +102,7 @@ World <- function(width, height) {
   populate_cells <- function() {
     for (y in 0:(height - 1)) {
       for (x in 0:(width - 1)) {
-        alive <- (runif(1) <= 0.2)
+        alive <- runif(1) <= 0.2
         add_cell(x, y, alive)
       }
     }

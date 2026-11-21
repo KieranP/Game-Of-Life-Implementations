@@ -43,14 +43,12 @@ HashMap *hashmap_new(size_t expected_count) {
   map->capacity = capacity;
   map->count = 0;
   map->values = nullptr;
-  for (auto i = 0; i < capacity; ++i) {
-    map->entries[i].state = HASH_ENTRY_EMPTY;
-  }
 
   return map;
 }
 
-// Frees the keys only; the caller owns the values
+// Frees the keys, entry table and cached values array; the caller owns what
+// each value points to
 void hashmap_free(HashMap *map) {
   for (auto i = 0; i < map->capacity; ++i) {
     if (map->entries[i].state == HASH_ENTRY_OCCUPIED) {

@@ -1,5 +1,5 @@
 public class Play {
-  companion object {
+  public companion object {
     private const val WORLD_WIDTH: Int = 150
     private const val WORLD_HEIGHT: Int = 40
     private const val CLEAR_SCREEN: String = "\u001b[?2026h\u001b[H\u001b[2J"
@@ -67,6 +67,6 @@ public class Play {
   }
 }
 
-fun main() {
+public fun main() {
   Play.run()
 }

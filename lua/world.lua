@@ -9,6 +9,13 @@ local DIRECTIONS = {
 local World = {}
 World.__index = World
 
+-- Locals are private, and must be declared before their first call
+local make_key
+local cell_at
+local populate_cells
+local add_cell
+local prepopulate_neighbours
+
 function World:new(width, height)
   local world = setmetatable({
     tick = 0,
@@ -17,8 +24,8 @@ function World:new(width, height)
     cells = {},
   }, self)
 
-  world:populate_cells()
-  world:prepopulate_neighbours()
+  populate_cells(world)
+  prepopulate_neighbours(world)
 
   return world
 end
@@ -49,7 +56,7 @@ function World:render()
   -- local rendering = ""
   -- for y = 0, self.height-1 do
   --   for x = 0, self.width-1 do
-  --     local cell = self:cell_at(x, y)
+  --     local cell = cell_at(self, x, y)
   --     if cell then
   --       rendering = rendering..cell:to_char()
   --     end
@@ -62,7 +69,7 @@ function World:render()
   -- local rendering = {}
   -- for y = 0, self.height-1 do
   --   for x = 0, self.width-1 do
-  --     local cell = self:cell_at(x, y)
+  --     local cell = cell_at(self, x, y)
   --     if cell then
   --       table.insert(rendering, cell:to_char())
   --     end
@@ -73,22 +80,22 @@ function World:render()
 
   -- The following is the fastest
   local rendering = {}
-  local n = 0
+  local idx = 0
   for y = 0, self.height-1 do
     for x = 0, self.width-1 do
-      local cell = self:cell_at(x, y)
+      local cell = cell_at(self, x, y)
       if cell then
-        n = n + 1
-        rendering[n] = cell:to_char()
+        idx = idx + 1
+        rendering[idx] = cell:to_char()
       end
     end
-    n = n + 1
-    rendering[n] = "\n"
+    idx = idx + 1
+    rendering[idx] = "\n"
   end
   return table.concat(rendering)
 end
 
-function World:make_key(x, y)
+function make_key(self, x, y)
   -- The following is slower
   -- return string.format("%d-%d", x, y)
 
@@ -99,35 +106,35 @@ function World:make_key(x, y)
   -- return table.concat({x, y}, '-')
 end
 
-function World:cell_at(x, y)
-  local key = self:make_key(x, y)
+function cell_at(self, x, y)
+  local key = make_key(self, x, y)
   return self.cells[key]
 end
 
-function World:populate_cells()
+function populate_cells(self)
   math.randomseed(os.time())
 
   for y = 0, self.height-1 do
     for x = 0, self.width-1 do
       local alive = math.random() <= 0.2
-      self:add_cell(x, y, alive)
+      add_cell(self, x, y, alive)
     end
   end
 end
 
-function World:add_cell(x, y, alive)
+function add_cell(self, x, y, alive)
   alive = alive or false
 
-  local existing = self:cell_at(x, y)
+  local existing = cell_at(self, x, y)
   assert(not existing, string.format("LocationOccupied(%d-%d)", x, y))
 
   local cell = Cell:new(x, y, alive)
-  local key = self:make_key(x, y)
+  local key = make_key(self, x, y)
   self.cells[key] = cell
   return true
 end
 
-function World:prepopulate_neighbours()
+function prepopulate_neighbours(self)
   for _,cell in pairs(self.cells) do
     local x = cell.x
     local y = cell.y
@@ -144,7 +151,7 @@ function World:prepopulate_neighbours()
         goto continue -- Out of bounds
       end
 
-      local neighbour = self:cell_at(nx, ny)
+      local neighbour = cell_at(self, nx, ny)
       if neighbour then
         table.insert(cell.neighbours, neighbour)
       end

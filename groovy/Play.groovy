@@ -63,6 +63,6 @@ class Play {
 
   private static double _f(double value) {
     // nanoseconds -> milliseconds
-    value / 1000000
+    value / 1_000_000
   }
 }

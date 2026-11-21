@@ -4,11 +4,11 @@
 -export([new/2, new/3, to_char/1, alive_neighbours/2]).
 -export_type([cell/0]).
 
--spec new(integer(), integer()) -> cell().
+-spec new(non_neg_integer(), non_neg_integer()) -> cell().
 new(X, Y) ->
   new(X, Y, false).
 
--spec new(integer(), integer(), boolean()) -> cell().
+-spec new(non_neg_integer(), non_neg_integer(), boolean()) -> cell().
 new(X, Y, Alive) ->
   #cell{
     x = X,
@@ -20,7 +20,7 @@ new(X, Y, Alive) ->
 to_char(#cell{alive = true}) -> $o;
 to_char(#cell{alive = false}) -> $\s.
 
--spec alive_neighbours(cell(), #{string() => cell()}) -> integer().
+-spec alive_neighbours(cell(), #{string() => cell()}) -> non_neg_integer().
 alive_neighbours(Cell, Cells) ->
   Neighbours = maps:with(Cell#cell.neighbours, Cells),
 

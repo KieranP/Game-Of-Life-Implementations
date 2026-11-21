@@ -19,11 +19,11 @@ class Cell {
 
     // The following is slower
     // var aliveNeighbours = 0;
-    // neighbours.forEach((neighbour) {
+    // for (final neighbour in neighbours) {
     //   if (neighbour.alive) {
     //     aliveNeighbours += 1;
     //   }
-    // });
+    // }
     // return aliveNeighbours;
 
     // The following is the fastest

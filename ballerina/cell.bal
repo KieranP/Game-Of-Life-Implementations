@@ -33,13 +33,11 @@ public class Cell {
     // The following is slower
     // int:Unsigned32 aliveNeighbours = 0;
     // int count = self.neighbours.length();
-    // int i = 0;
-    // while i < count {
+    // foreach int i in 0 ..< count {
     //   Cell neighbour = self.neighbours[i];
     //   if neighbour.alive {
     //     aliveNeighbours = <int:Unsigned32>(aliveNeighbours + 1);
     //   }
-    //   i += 1;
     // }
     // return aliveNeighbours;
   }

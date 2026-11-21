@@ -95,10 +95,10 @@
   ;; (format "%d-%d" x y)
 
   ;; The following is slower
-  ;; (str x "-" y)
+  ;; (string/join "-" [x y])
 
   ;; The following is the fastest
-  (string/join "-" [x y]))
+  (str x "-" y))
 
 (defn- cell-at [world x y]
   (let [key (make-key x y)]

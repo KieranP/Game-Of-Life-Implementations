@@ -16,7 +16,7 @@ World :: struct {
   tick: u32,
   width: u32,
   height: u32,
-  cells: map[string]^Cell
+  cells: map[string]^Cell,
 }
 
 new_world :: proc(width: u32, height: u32) -> ^World {

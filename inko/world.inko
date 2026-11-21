@@ -74,7 +74,7 @@ type pub World {
     #   }
     #   rendering.push("\n")
     # }
-    # String.join(rendering.iter, with: '')
+    # String.join(rendering.iter, with: "")
 
     # The following is the fastest
     let rendering = StringBuffer.new

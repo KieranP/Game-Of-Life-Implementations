@@ -20,7 +20,7 @@ end
 function Cell:alive_neighbours()
   -- The following is slower
   -- local alive_neighbours = 0
-  -- for index,neighbour in pairs(self.neighbours) do
+  -- for _,neighbour in pairs(self.neighbours) do
   --   if neighbour.alive then
   --     alive_neighbours = alive_neighbours + 1
   --   end

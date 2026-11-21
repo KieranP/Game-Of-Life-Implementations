@@ -107,7 +107,7 @@ class World:
   def _add_cell(self, x: int, y: int, alive: bool = False) -> bool:
     existing = self._cell_at(x, y)
     if existing is not None:
-      raise World._LocationOccupied(x, y)
+      raise self._LocationOccupied(x, y)
 
     cell = Cell(x, y, alive)
     key = self._make_key(x, y)

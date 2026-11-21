@@ -4,6 +4,7 @@ source ../helpers.sh
 
 echo -n "Ruby - CRuby (w/o JIT) - "
 ruby --version | head -n 1
+for f in cell.rb world.rb play.rb; do compile ruby -c "$f"; done
 benchmark ruby play.rb
 
 echo ""

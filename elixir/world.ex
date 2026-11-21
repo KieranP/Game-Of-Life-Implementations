@@ -70,6 +70,8 @@ defmodule World do
     #     cell = cell_at(world, x, y)
     #     if cell do
     #       Cell.to_char(cell)
+    #     else
+    #       ""
     #     end
     #   end) ++ ["\n"]
     # end)
@@ -91,9 +93,11 @@ defmodule World do
     # "#{x}-#{y}"
 
     # The following is slower
-    # "#{x}" <> "-" <> "#{y}"
+    # Integer.to_string(x) <> "-" <> Integer.to_string(y)
 
     # The following is the fastest
+    # The variants above are faster per call, but build keys that reserve 256
+    # bytes each, and the stored keys make every tick slower overall
     Enum.join([x, y], "-")
   end
 
@@ -127,21 +131,22 @@ defmodule World do
   end
 
   defp prepopulate_neighbours(world) do
-    for {_key, cell} <- world.cells, reduce: world do
-      world ->
+    cells =
+      for {key, cell} <- world.cells, into: %{} do
         neighbours =
           for {rel_x, rel_y} <- @directions,
               nx = cell.x + rel_x,
               ny = cell.y + rel_y,
               not (nx < 0 or ny < 0),
               not (nx >= world.width or ny >= world.height),
-              key = make_key(nx, ny),
-              Map.has_key?(world.cells, key) do
-            key
+              neighbour_key = make_key(nx, ny),
+              Map.has_key?(world.cells, neighbour_key) do
+            neighbour_key
           end
 
-        key = make_key(cell.x, cell.y)
-        put_in(world.cells[key].neighbours, neighbours)
-    end
+        {key, %{cell | neighbours: neighbours}}
+      end
+
+    %{world | cells: cells}
   end
 end

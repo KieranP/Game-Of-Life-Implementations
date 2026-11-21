@@ -1,5 +1,5 @@
 import std/options
-# from std/sequtils import filter
+# from std/sequtils import countIt
 
 type
   Cell = ref object
@@ -17,12 +17,7 @@ func toChar(self: Cell): string =
 
 func aliveNeighbours(self: Cell): uint32 =
   # The following is slower
-  # uint32(
-  #   filter(
-  #     self.neighbours,
-  #     proc(cell: Cell): bool = cell.alive
-  #   ).len
-  # )
+  # uint32(self.neighbours.countIt(it.alive))
 
   # The following is slower
   # var aliveNeighbours = 0'u32

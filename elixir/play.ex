@@ -18,8 +18,6 @@ defmodule Play do
       IO.puts(World.render(world))
     end
 
-    # Elixir doesn't have continuous loops (i.e. while(true) {}),
-    # so we need to use recursive function calls instead
     loop(world, minimal, 0, :infinity, 0, :infinity)
   end
 
@@ -69,5 +67,3 @@ defmodule Play do
     value / 1_000_000
   end
 end
-
-Play.run()

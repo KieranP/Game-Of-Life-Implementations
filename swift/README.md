@@ -2,6 +2,8 @@
 
 ## Install
 
+Swift compiles with `swiftc`, included in the Xcode Command Line Tools:
+
 ```bash
 xcode-select --install
 ```

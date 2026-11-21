@@ -1,7 +1,5 @@
-import Foundation
-
-final public class World {
-  public var tick: UInt32
+public final class World {
+  public private(set) var tick: UInt32
 
   private let width: UInt32
   private let height: UInt32

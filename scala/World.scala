@@ -59,7 +59,7 @@ class World(
     //   for x <- 0 until width do
     //     val cell = cellAt(x, y)
     //     if cell.isDefined then
-    //       rendering += cell.get.toChar
+    //       rendering += cell.get.toChar.toString
     //   rendering += "\n"
     // rendering.mkString("")
 
@@ -71,7 +71,7 @@ class World(
         val cell = cellAt(x, y)
         if cell.isDefined then
           rendering.append(cell.get.toChar)
-      rendering.append("\n")
+      rendering.append('\n')
     rendering.toString
 
   private def makeKey(x: Int, y: Int): String =

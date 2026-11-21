@@ -6,6 +6,7 @@ import Control.DeepSeq (force)
 import Control.Exception (Exception, throwIO)
 import Control.Monad (foldM)
 import Data.Int (Int32)
+-- import Data.List (intercalate) -- used by the slower makeKey variant
 import Data.Map.Strict (Map)
 import qualified Data.Map.Strict as Map
 import Data.Word (Word32)
@@ -21,7 +22,7 @@ data World = World
   , width :: !Word32
   , height :: !Word32
   , cells :: !(Map String Cell)
-  } deriving (Show)
+  }
 
 directions :: [(Int32, Int32)]
 directions =
@@ -86,7 +87,7 @@ makeKey x y =
   -- show x ++ "-" ++ show y
 
   -- The following is slower
-  -- concat [show x, "-", show y]
+  -- intercalate "-" [show x, show y]
 
   -- The following is the fastest
   shows x ('-' : shows y "")
@@ -103,7 +104,7 @@ populateCells world =
       foldM
         (\xWorld x -> do
           rand <- randomIO :: IO Double
-          let alive = (rand <= 0.2)
+          let alive = rand <= 0.2
           (newWorld, _) <- addCell xWorld x y alive
           return newWorld)
         yWorld

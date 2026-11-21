@@ -18,6 +18,13 @@ casing to its language's dominant convention (e.g. `alive_neighbours` becomes
 The `_f` helper keeps its name everywhere (`f` in Fortran, Gleam, Nim, R, and V,
 where leading underscores are illegal).
 
+## Variants
+
+`make_key`, `render` and `alive_neighbours` each keep several approaches, with
+all but the fastest commented out. A comment above each one labels it:
+`The following is the fastest` on the live variant and
+`The following is slower` on each commented-out one.
+
 ## File Structure
 
 - play.ext
@@ -41,11 +48,43 @@ class Play {
 }
 ```
 
+#### run
+
+Minimal mode is on only when the `MINIMAL` environment variable is exactly
+`"1"`. It skips the initial render, `CLEAR_SCREEN` and the frame, so each tick
+prints just the stats line. Otherwise the initial render is followed by a blank
+line, and each frame ends with `SHOW_SCREEN` and a newline. Nothing flushes
+stdout explicitly.
+
+```
+world = World.new(WORLD_WIDTH, WORLD_HEIGHT)
+minimal = env("MINIMAL") == "1"
+
+if !minimal
+  print(world.render() + "\n")
+
+loop
+  // time world.tick() and world.render(), tracking lowest and total of each
+
+  if !minimal
+    print(CLEAR_SCREEN)
+
+  print(stats_line + "\n")
+
+  if !minimal
+    print(rendered + SHOW_SCREEN + "\n")
+```
+
+The stats line is
+`#%d - World Tick (L: %.3f; A: %.3f) - Rendering (L: %.3f; A: %.3f)`, filled
+with `world.tick`, then the lowest (L) and average (A) tick times, then the
+lowest and average render times, each converted to milliseconds by `_f`.
+
 ### world.ext
 
 ```
 class World {
-  public var tick: UInt32
+  public readonly tick: UInt32
 
   private var width: UInt32
   private var height: UInt32
@@ -66,6 +105,11 @@ class World {
   private class LocationOccupied inherits Exception
 }
 ```
+
+`tick`, and `x` and `y` on Cell, are read-only outside their class only where
+the field's own declaration can say so, such as Kotlin's `private set`, Swift's
+`private(set)` or Ruby's `attr_reader`. Where that would take a separate getter
+method, the field stays writable.
 
 #### make_key
 
@@ -147,7 +191,8 @@ counting.
 
 #### add_cell
 
-Raise `LocationOccupied` if `cell_at(x, y)` finds a cell, then create the cell,
+Raise `LocationOccupied`, with the message `LocationOccupied(x-y)` (for example
+`LocationOccupied(3-7)`), if `cell_at(x, y)` finds a cell, then create the cell,
 then make the key just before inserting it into `cells`.
 
 ```
@@ -165,8 +210,8 @@ true
 
 ```
 class Cell {
-  public var x: UInt32
-  public var y: UInt32
+  public readonly x: UInt32
+  public readonly y: UInt32
   public var alive: Bool
   public var next_state: Bool | Nil
   public var neighbours: Array[Cell]

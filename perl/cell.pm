@@ -8,17 +8,13 @@ class Cell {
   field $next_state :reader :writer;
   field $neighbours :reader = [];
 
-  method add_neighbour($neighbour) {
-    push $neighbours->@*, $neighbour;
-  }
-
   method to_char() {
     $alive ? 'o' : ' '
   }
 
   method alive_neighbours() {
     # The following is the fastest
-    return grep { $_->alive } $neighbours->@*;
+    return scalar grep { $_->alive } $neighbours->@*;
 
     # The following is slower
     # my $alive_neighbours = 0;

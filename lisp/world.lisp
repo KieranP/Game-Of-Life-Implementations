@@ -15,7 +15,7 @@
 (defclass World ()
   ((tick
     :initform 0
-    :accessor tick)
+    :reader tick)
    (width
     :initarg :width
     :reader width)
@@ -46,7 +46,7 @@
   (loop for cell being the hash-values of (cells world) do
     (setf (alive cell) (next-state cell)))
 
-  (incf (tick world)))
+  (incf (slot-value world 'tick)))
 
 (defmethod render ((world World))
   ;; The following is slower
