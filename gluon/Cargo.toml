@@ -1,0 +1,13 @@
+[package]
+name = "play"
+version = "1.0.0"
+edition = "2024"
+
+[dependencies]
+gluon = "0.18.4"
+
+[profile.release]
+opt-level = 3
+
+[profile.release.package."*"]
+opt-level = 3

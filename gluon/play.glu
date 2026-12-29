@@ -1,0 +1,71 @@
+let clock = import! clock
+let { when, wrap } = import! std.applicative
+let char = import! std.char
+let env = import! std.env
+let float = import! std.float
+let int = import! std.int
+let io @ { ? } = import! std.io
+let { unwrap } = import! std.option
+let { load } = import! std.reference
+let string = import! std.string
+let { new, dotick, render } = import! world
+
+let world_width = 150
+let world_height = 40
+
+// Gluon's string literals have no escape for ESC
+let esc = string.from_char (unwrap (char.from_int 0x1b))
+let clear_screen = esc ++ "[?2026h" ++ esc ++ "[H" ++ esc ++ "[2J"
+let show_screen = esc ++ "[?2026l"
+
+let _f value : Float -> String =
+  // nanoseconds -> milliseconds, padded to 3 decimal places
+  let microseconds = int.from_float (float.round (value / 1000.0))
+  let whole = show (microseconds / 1000)
+  let fraction = show (int.rem microseconds 1000)
+  let padding = string.slice "000" 0 (3 - string.len fraction)
+
+  whole ++ "." ++ padding ++ fraction
+
+let run : IO () =
+  do world = new world_width world_height
+
+  do minimal = io.catch (env.var "MINIMAL") (\_ -> wrap "")
+  let minimal = minimal == "1"
+
+  seq when (not minimal) (
+    do rendered = render world
+    io.println rendered)
+
+  rec let loop total_tick lowest_tick total_render lowest_render =
+    do tick_start = clock.monotonic_ns ()
+    seq dotick world
+    do tick_finish = clock.monotonic_ns ()
+    do tick = load world.tick
+    let tick_time = float.from_int (tick_finish - tick_start)
+    let total_tick = total_tick + tick_time
+    let lowest_tick = float.min lowest_tick tick_time
+    let avg_tick = total_tick / float.from_int tick
+
+    do render_start = clock.monotonic_ns ()
+    do rendered = render world
+    do render_finish = clock.monotonic_ns ()
+    let render_time = float.from_int (render_finish - render_start)
+    let total_render = total_render + render_time
+    let lowest_render = float.min lowest_render render_time
+    let avg_render = total_render / float.from_int tick
+
+    seq when (not minimal) (io.print clear_screen)
+
+    seq io.println (
+      "#" ++ show tick
+        ++ " - World Tick (L: " ++ _f lowest_tick ++ "; A: " ++ _f avg_tick ++ ")"
+        ++ " - Rendering (L: " ++ _f lowest_render ++ "; A: " ++ _f avg_render ++ ")")
+
+    seq when (not minimal) (io.println (rendered ++ show_screen))
+
+    loop total_tick lowest_tick total_render lowest_render
+
+  loop 0.0 float.infinity 0.0 float.infinity
+
+run

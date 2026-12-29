@@ -1,0 +1,51 @@
+let { wrap } = import! std.applicative
+let array = import! std.array
+// let { fold_m } = import! std.foldable // used by the slower alive_neighbours variant
+let { ? } = import! std.io
+let { Reference, load, ref } = import! std.reference
+
+type Cell = {
+  x : Int,
+  y : Int,
+  alive : Reference Bool,
+  next_state : Reference (Option Bool),
+  neighbours : Reference (Array Cell)
+}
+
+let new x y alive : Int -> Int -> Bool -> IO Cell =
+  do alive = ref alive
+  do next_state = ref None
+  do neighbours = ref []
+  wrap { x, y, alive, next_state, neighbours }
+
+let to_char cell : Cell -> IO String =
+  do alive = load cell.alive
+  wrap (if alive then "o" else " ")
+
+let alive_neighbours cell : Cell -> IO Int =
+  do neighbours = load cell.neighbours
+
+  // The following is slower
+  // fold_m (\alive_neighbours neighbour ->
+  //   do alive = load neighbour.alive
+  //   if alive then
+  //     wrap (alive_neighbours + 1)
+  //   else
+  //     wrap alive_neighbours) 0 neighbours
+
+  // The following is the fastest
+  let count = array.len neighbours
+  rec let loop i alive_neighbours =
+    if i < count then
+      let neighbour = array.index neighbours i
+      do alive = load neighbour.alive
+      if alive then
+        loop (i + 1) (alive_neighbours + 1)
+      else
+        loop (i + 1) alive_neighbours
+    else
+      wrap alive_neighbours
+
+  loop 0 0
+
+{ Cell, new, to_char, alive_neighbours }

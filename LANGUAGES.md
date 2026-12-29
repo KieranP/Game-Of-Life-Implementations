@@ -92,7 +92,7 @@ with a folder in this repo (except SQL).
 | [Dafny](https://github.com/dafny-lang/dafny) | 3,781 | 2025-08-25 | ❌ | ✅ |
 | [Verona](https://github.com/microsoft/verona) | 3,748 | — | ❌ | ✅ |
 | [Frege](https://github.com/Frege/frege) | 3,719 | 2018-04-08 | ❌ | ✅ |
-| [Gluon](https://github.com/gluon-lang/gluon) | 3,476 | 2026-08-06 | ❌ | ✅ |
+| [Gluon](https://github.com/gluon-lang/gluon) | 3,476 | 2026-08-06 | ✅ | ✅ |
 | [Grain](https://github.com/grain-lang/grain) | 3,471 | 2026-11-16 | ❌ | ✅ |
 | [Emojicode](https://github.com/emojicode/emojicode) | 3,421 | 2019-03-10 | ❌ | ✅ |
 | [D](https://github.com/dlang/dmd) | 3,360 | 2026-10-31 | ✅ | ✅ |

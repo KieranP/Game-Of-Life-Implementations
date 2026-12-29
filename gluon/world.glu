@@ -1,0 +1,195 @@
+let { wrap } = import! std.applicative
+let array = import! std.array
+// let { Eff, ? } = import! std.effect // used by the slower render variant
+// let { Lift, lift, run_lift } = import! std.effect.lift // used by the slower render variant
+// let st @ { State } = import! std.effect.st // used by the slower render variant
+// let string_buf = import! std.effect.st.string // used by the slower render variant
+// let { concat } = import! std.foldable // used by the slower make_key and render variants
+let { fold_m } = import! std.foldable
+let io @ { ? } = import! std.io
+let map @ { Map, ? } = import! std.map
+let { unwrap_or } = import! std.option
+let { thread_rng } = import! std.random
+let { Reference, (<-), load, ref } = import! std.reference
+let cell @ { Cell, to_char, alive_neighbours } = import! cell
+
+type World = {
+  tick : Reference Int,
+  width : Int,
+  height : Int,
+  cells : Reference (Map String Cell)
+}
+
+let directions = [
+  (-1, 1),  (0, 1),  (1, 1),  // above
+  (-1, 0),           (1, 0),  // sides
+  (-1, -1), (0, -1), (1, -1), // below
+]
+
+rec
+let new width height : Int -> Int -> IO World =
+  do tick = ref 0
+  do cells = ref map.empty
+  let world = { tick, width, height, cells }
+
+  seq populate_cells world
+  seq prepopulate_neighbours world
+  wrap world
+
+let dotick world : World -> IO () =
+  do cells = load world.cells
+
+  // First determine the action for all cells
+  seq fold_m (\_ cell ->
+    do alive = load cell.alive
+    do alive_neighbours = alive_neighbours cell
+    if not alive && alive_neighbours == 3 then
+      cell.next_state <- Some True
+    else if alive_neighbours < 2 || alive_neighbours > 3 then
+      cell.next_state <- Some False
+    else
+      cell.next_state <- Some alive) () cells
+
+  // Then execute the determined action for all cells
+  seq fold_m (\_ cell ->
+    do next_state = load cell.next_state
+    cell.alive <- unwrap_or False next_state) () cells
+
+  do tick = load world.tick
+  world.tick <- (tick + 1)
+
+let render world : World -> IO String =
+  // The following is the fastest
+  rec let loop_y y rendering =
+    if y < world.height then
+      rec let loop_x x line =
+        if x < world.width then
+          do cell = cell_at world x y
+          match cell with
+          | Some cell ->
+            do char = to_char cell
+            loop_x (x + 1) (line ++ char)
+          | None -> loop_x (x + 1) line
+        else
+          wrap line
+
+      do line = loop_x 0 ""
+      loop_y (y + 1) (rendering ++ line ++ "\n")
+    else
+      wrap rendering
+
+  loop_y 0 ""
+
+  // The following is slower
+  // rec let loop_y y rendering =
+  //   if y < world.height then
+  //     rec let loop_x x rendering =
+  //       if x < world.width then
+  //         do cell = cell_at world x y
+  //         match cell with
+  //         | Some cell ->
+  //           do char = to_char cell
+  //           loop_x (x + 1) (array.append rendering [char])
+  //         | None -> loop_x (x + 1) rendering
+  //       else
+  //         wrap rendering
+  //
+  //     do rendering = loop_x 0 rendering
+  //     loop_y (y + 1) (array.append rendering ["\n"])
+  //   else
+  //     wrap (concat rendering)
+  //
+  // loop_y 0 []
+
+  // The following is slower
+  // let action : forall s . Eff [| st : State s, lift : Lift IO |] String =
+  //   do rendering = string_buf.new
+  //   rec let loop_y y =
+  //     if y < world.height then
+  //       rec let loop_x x =
+  //         if x < world.width then
+  //           do cell = lift (cell_at world x y)
+  //           match cell with
+  //           | Some cell ->
+  //             do char = lift (to_char cell)
+  //             seq string_buf.push_str rendering char
+  //             loop_x (x + 1)
+  //           | None -> loop_x (x + 1)
+  //         else
+  //           wrap ()
+  //
+  //       seq loop_x 0
+  //       seq string_buf.push_str rendering "\n"
+  //       loop_y (y + 1)
+  //     else
+  //       string_buf.read rendering
+  //
+  //   loop_y 0
+  //
+  // run_lift (st.run_state action)
+
+let make_key x y : Int -> Int -> String =
+  // The following is slower
+  // concat [show x, "-", show y]
+
+  // The following is the fastest
+  show x ++ "-" ++ show y
+
+let cell_at world x y : World -> Int -> Int -> IO (Option Cell) =
+  let key = make_key x y
+  do cells = load world.cells
+  wrap (map.find key cells)
+
+let populate_cells world : World -> IO () =
+  rec let loop_y y =
+    if y < world.height then
+      rec let loop_x x =
+        if x < world.width then
+          do random = thread_rng.next_float ()
+          let alive = random <= 0.2
+          seq add_cell world x y alive
+          loop_x (x + 1)
+        else
+          wrap ()
+
+      seq loop_x 0
+      loop_y (y + 1)
+    else
+      wrap ()
+
+  loop_y 0
+
+let add_cell world x y alive : World -> Int -> Int -> Bool -> IO Bool =
+  do existing = cell_at world x y
+  match existing with
+  | Some _ -> io.throw ("LocationOccupied(" ++ show x ++ "-" ++ show y ++ ")")
+  | None ->
+    do cell = cell.new x y alive
+    let key = make_key x y
+    do cells = load world.cells
+    seq world.cells <- map.insert key cell cells
+    wrap True
+
+let prepopulate_neighbours world : World -> IO () =
+  do cells = load world.cells
+  fold_m (\_ cell ->
+    let x = cell.x
+    let y = cell.y
+
+    do neighbours = fold_m (\neighbours set ->
+      let (rel_x, rel_y) = set
+      let nx = x + rel_x
+      let ny = y + rel_y
+      if nx < 0 || ny < 0 then
+        wrap neighbours // Out of bounds
+      else if nx >= world.width || ny >= world.height then
+        wrap neighbours // Out of bounds
+      else
+        do neighbour = cell_at world nx ny
+        match neighbour with
+        | Some neighbour -> wrap (array.append neighbours [neighbour])
+        | None -> wrap neighbours) [] directions
+
+    cell.neighbours <- neighbours) () cells
+in
+{ World, new, dotick, render }
