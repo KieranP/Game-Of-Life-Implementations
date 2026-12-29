@@ -42,7 +42,7 @@ with a folder in this repo (except SQL).
 | [Carbon](https://github.com/carbon-language/carbon-lang) | 34,006 | — | ❌ | ✅ |
 | [Mojo (includes MAX)](https://github.com/modular/modular) | 30,341 | 2026-12-17 | ❌ | ✅ |
 | [Elixir](https://github.com/elixir-lang/elixir) | 26,843 | 2026-10-29 | ✅ | ✅ |
-| [Bend](https://github.com/bendlang/bend) | 26,517 | 2026-12-10 | ❌ | ✅ |
+| [Bend](https://github.com/bendlang/bend) | 26,517 | 2026-12-10 | ✅ | ✅ |
 | [Ruby](https://github.com/ruby/ruby) | 23,957 | 2026-12-25 | ✅ | ✅ |
 | [Java](https://github.com/openjdk/jdk) | 23,646 | 2026-11-17 | ✅ | ✅ |
 | [Gleam](https://github.com/gleam-lang/gleam) | 22,156 | 2026-10-12 | ✅ | ✅ |
