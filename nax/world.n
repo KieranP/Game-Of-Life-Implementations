@@ -1,0 +1,204 @@
+import fmt
+import libc
+// import strings
+import time
+import 'cell.n'.{cell_t}
+
+[(int, int);8] DIRECTIONS = [
+  (-1, 1),  (0, 1),  (1, 1),  // above
+  (-1, 0),           (1, 0),  // sides
+  (-1, -1), (0, -1), (1, -1), // below
+]
+
+pub type location_occupied_t = struct {
+  u32 x
+  u32 y
+}
+
+pub fn location_occupied_t.msg(self):string {
+  return fmt.sprintf('LocationOccupied(%d-%d)', self.x, self.y)
+}
+
+pub type world_t = struct {
+  u32 tick
+  u32 width
+  u32 height
+  {string:ref<cell_t>} cells
+}
+
+pub fn world_t.new(u32 width, u32 height):errable<ref<world_t>,location_occupied_t> {
+  var world = new world_t(tick = 0, width = width, height = height, cells = {})
+
+  world.populate_cells()
+  world.prepopulate_neighbours()
+
+  return world
+}
+
+pub fn world_t.dotick(&self) {
+  // First determine the action for all cells
+  for _, cell in self.cells {
+    var alive_neighbours = cell.alive_neighbours()
+    if !cell.alive && alive_neighbours == 3 {
+      cell.next_state = true
+    } else if alive_neighbours < 2 || alive_neighbours > 3 {
+      cell.next_state = false
+    } else {
+      cell.next_state = cell.alive
+    }
+  }
+
+  // Then execute the determined action for all cells
+  for _, cell in self.cells {
+    cell.alive = cell.next_state as bool catch e { false }
+  }
+
+  self.tick += 1
+}
+
+// A '' or [] literal grown in the nested loops below segfaults on arm64
+// (weekly.2026.52), so every variant starts from a vec constructor instead
+pub fn world_t.render(&self):string {
+  // The following is slower
+  // var rendering = vec<u8>.cap_of(0) as string
+  // for y in 0..self.height {
+  //   for x in 0..self.width {
+  //     if self.cell_at(x, y) is ref<cell_t> cell {
+  //       rendering += cell.to_char()
+  //     }
+  //   }
+  //   rendering += '\n'
+  // }
+  // return rendering
+
+  // The following is slower
+  // var rendering = vec<string>.cap_of(0)
+  // for y in 0..self.height {
+  //   for x in 0..self.width {
+  //     if self.cell_at(x, y) is ref<cell_t> cell {
+  //       rendering.push(cell.to_char())
+  //     }
+  //   }
+  //   rendering.push('\n')
+  // }
+  // return strings.join(rendering, '')
+
+  // The following is slower
+  // var render_size = self.width * self.height + self.height
+  // var rendering = vec<u8>.cap_of(render_size as int)
+  // for y in 0..self.height {
+  //   for x in 0..self.width {
+  //     if self.cell_at(x, y) is ref<cell_t> cell {
+  //       rendering.push(cell.to_char().char())
+  //     }
+  //   }
+  //   rendering.push('\n'.char())
+  // }
+  // return rendering as string
+
+  // The following is the fastest
+  var render_size = self.width * self.height + self.height
+  var rendering = vec<u8>.new(0, render_size as int)
+  var idx = 0
+  for y in 0..self.height {
+    for x in 0..self.width {
+      if self.cell_at(x, y) is ref<cell_t> cell {
+        rendering[idx] = cell.to_char().char()
+        idx += 1
+      }
+    }
+    rendering[idx] = '\n'.char()
+    idx += 1
+  }
+  return rendering[..idx] as string
+}
+
+fn world_t.make_key(&self, u32 x, u32 y):string {
+  // The following is slower
+  // return fmt.sprintf('%d-%d', x, y)
+
+  // The following is slower
+  // return fmt.sprintf('%d', x) + '-' + fmt.sprintf('%d', y)
+
+  // The following is slower
+  // return strings.join([fmt.sprintf('%d', x), fmt.sprintf('%d', y)], '-')
+
+  // The following is the fastest
+  [u8;22] buffer = [0;22]
+  var idx = 21
+  for true {
+    idx -= 1
+    buffer[idx] = (y % 10) as u8 + '0'.char()
+    y /= 10
+    if y == 0 {
+      break
+    }
+  }
+  idx -= 1
+  buffer[idx] = '-'.char()
+  for true {
+    idx -= 1
+    buffer[idx] = (x % 10) as u8 + '0'.char()
+    x /= 10
+    if x == 0 {
+      break
+    }
+  }
+  return (&buffer[idx] as libc.cstr).to_string()
+}
+
+fn world_t.cell_at(&self, u32 x, u32 y):ref<cell_t>? {
+  var key = self.make_key(x, y)
+  var cell = self.cells[key] catch e {
+    return null
+  }
+  return cell
+}
+
+fn world_t.populate_cells(&self):errable<void,location_occupied_t> {
+  libc.srand48(time.unix())
+  for y in 0..self.height {
+    for x in 0..self.width {
+      var alive = libc.drand48() <= 0.2
+      self.add_cell(x, y, alive)
+    }
+  }
+}
+
+fn world_t.add_cell(&self, u32 x, u32 y, bool alive):errable<bool,location_occupied_t> {
+  var existing = self.cell_at(x, y)
+  if existing is ref<cell_t> {
+    throw location_occupied_t{x: x, y: y}
+  }
+
+  var cell = cell_t.new(x, y, alive)
+  var key = self.make_key(x, y)
+  self.cells[key] = cell
+  return true
+}
+
+fn world_t.prepopulate_neighbours(&self) {
+  for _, cell in self.cells {
+    var x = cell.x as int
+    var y = cell.y as int
+
+    for i in 0..8 {
+      var (rel_x, rel_y) = DIRECTIONS[i]
+      var nx = x + rel_x
+      var ny = y + rel_y
+      if nx < 0 || ny < 0 {
+        continue // Out of bounds
+      }
+
+      var ux = nx as u32
+      var uy = ny as u32
+      if ux >= self.width || uy >= self.height {
+        continue // Out of bounds
+      }
+
+      if self.cell_at(ux, uy) is ref<cell_t> neighbour {
+        cell.neighbours.push(neighbour)
+      }
+    }
+  }
+}

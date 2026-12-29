@@ -1,0 +1,37 @@
+pub type cell_t = struct {
+  u32 x
+  u32 y
+  bool alive
+  bool? next_state
+  [ref<cell_t>] neighbours
+}
+
+pub fn cell_t.new(u32 x, u32 y, bool alive):ref<cell_t> {
+  return new cell_t(x = x, y = y, alive = alive, next_state = null, neighbours = [])
+}
+
+pub fn cell_t.to_char(&self):string {
+  return self.alive ? 'o' : ' '
+}
+
+pub fn cell_t.alive_neighbours(&self):u32 {
+  // The following is slower
+  // u32 alive_neighbours = 0
+  // for neighbour in self.neighbours {
+  //   if neighbour.alive {
+  //     alive_neighbours += 1
+  //   }
+  // }
+  // return alive_neighbours
+
+  // The following is the fastest
+  u32 alive_neighbours = 0
+  var count = self.neighbours.len()
+  for i in 0..count {
+    var neighbour = self.neighbours[i]
+    if neighbour.alive {
+      alive_neighbours += 1
+    }
+  }
+  return alive_neighbours
+}

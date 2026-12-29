@@ -1,0 +1,73 @@
+import fmt
+import libc
+import 'world.n'.{world_t, location_occupied_t}
+
+const WORLD_WIDTH = 150
+const WORLD_HEIGHT = 40
+
+const CLEAR_SCREEN = '\x1b[?2026h\x1b[H\x1b[2J'
+const SHOW_SCREEN = '\x1b[?2026l'
+
+type play_t = struct {}
+
+fn play_t.run():errable<void,location_occupied_t> {
+  var world = world_t.new(WORLD_WIDTH, WORLD_HEIGHT)
+
+  var env = libc.getenv('MINIMAL'.to_cstr())
+  var minimal = env != null && env.to_string() == '1'
+
+  if !minimal {
+    println(world.render())
+  }
+
+  var total_tick = 0.0
+  var lowest_tick = 1.0 / 0.0
+  var total_render = 0.0
+  var lowest_render = 1.0 / 0.0
+
+  for true {
+    var tick_start = libc.uv_hrtime()
+    world.dotick()
+    var tick_finish = libc.uv_hrtime()
+    var tick_time = (tick_finish - tick_start) as float
+    total_tick += tick_time
+    lowest_tick = libc.fmin(lowest_tick, tick_time)
+    var avg_tick = total_tick / world.tick as float
+
+    var render_start = libc.uv_hrtime()
+    var rendered = world.render()
+    var render_finish = libc.uv_hrtime()
+    var render_time = (render_finish - render_start) as float
+    total_render += render_time
+    lowest_render = libc.fmin(lowest_render, render_time)
+    var avg_render = total_render / world.tick as float
+
+    if !minimal {
+      print(CLEAR_SCREEN)
+    }
+
+    fmt.printf(
+      '#%d - World Tick (L: %.3f; A: %.3f) - Rendering (L: %.3f; A: %.3f)\n',
+      world.tick,
+      play_t._f(lowest_tick),
+      play_t._f(avg_tick),
+      play_t._f(lowest_render),
+      play_t._f(avg_render),
+    )
+
+    if !minimal {
+      println(rendered + SHOW_SCREEN)
+    }
+  }
+}
+
+fn play_t._f(float value):float {
+  // nanoseconds -> milliseconds
+  return value / 1000000.0
+}
+
+fn main() {
+  play_t.run() catch e {
+    panic(e.msg())
+  }
+}
