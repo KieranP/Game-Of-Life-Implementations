@@ -58,7 +58,7 @@ with a folder in this repo (except SQL).
 | [Lean 4](https://github.com/leanprover/lean4) | 11,271 | 2026-12-17 | ❌ | ✅ |
 | [Clojure](https://github.com/clojure/clojure) | 10,998 | 2026-12-02 | ✅ | ✅ |
 | [Lua](https://github.com/lua/lua) | 10,554 | 2026-08-10 | ✅ | ✅ |
-| [Reason](https://github.com/reasonml/reason) | 10,343 | 2026-06-23 | ❌ | ✅ |
+| [Reason](https://github.com/reasonml/reason) | 10,343 | 2026-06-23 | ✅ | ✅ |
 | [XGo](https://github.com/goplus/xgo) | 9,505 | 2026-11-20 | ❌ | ✅ |
 | [Wren](https://github.com/wren-lang/wren) | 8,211 | 2021-04-09 | ❌ | ✅ |
 | [Scheme (Chez)](https://github.com/cisco/ChezScheme) | 7,407 | 2026-05-12 | ❌ | ✅ |
