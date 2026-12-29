@@ -1,0 +1,37 @@
+export Cell =
+  @type: 'Cell'
+
+  @meta new: |x: Number, y: Number, alive: Bool = false| -> Cell
+    cell =
+      x: x
+      y: y
+      alive: alive
+      next_state: null
+      neighbours: []
+
+    cell.with_meta self
+
+  @meta to_char: || -> String
+    if self.alive then 'o' else ' '
+
+  @meta alive_neighbours: || -> Number
+    # The following is slower
+    # self.neighbours
+    #   .keep |neighbour| neighbour.alive
+    #   .count()
+
+    # The following is the fastest
+    alive_neighbours = 0
+    for neighbour in self.neighbours
+      if neighbour.alive
+        alive_neighbours += 1
+    alive_neighbours
+
+    # The following is slower
+    # alive_neighbours = 0
+    # count = size self.neighbours
+    # for i in 0..count
+    #   neighbour = self.neighbours[i]
+    #   if neighbour.alive
+    #     alive_neighbours += 1
+    # alive_neighbours

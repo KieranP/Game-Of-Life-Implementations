@@ -1,0 +1,130 @@
+from cell import Cell
+
+DIRECTIONS = [
+  (-1, 1),  (0, 1),  (1, 1), # above
+  (-1, 0),           (1, 0), # sides
+  (-1, -1), (0, -1), (1, -1) # below
+]
+
+LocationOccupied = |x: Number, y: Number| -> LocationOccupied
+  @type: 'LocationOccupied'
+  @display: || -> String 'LocationOccupied({x}-{y})'
+
+# Unexported functions are private, and must be defined before the functions
+# that call them
+make_key = |world: World, x: Number, y: Number| -> String
+  # The following is the fastest
+  '{x}-{y}'
+
+  # The following is slower
+  # '{x}' + '-' + '{y}'
+
+  # The following is slower
+  # (x, y).intersperse('-').to_string()
+
+cell_at = |world: World, x: Number, y: Number| -> Cell?
+  key = make_key world, x, y
+  world.cells.get key
+
+add_cell = |world: World, x: Number, y: Number, alive: Bool = false| -> Bool
+  existing = cell_at world, x, y
+  if existing
+    throw LocationOccupied x, y
+
+  cell = Cell.new x, y, alive
+  key = make_key world, x, y
+  world.cells.insert key, cell
+  true
+
+populate_cells = |world: World|
+  for y in 0..world.height
+    for x in 0..world.width
+      alive = random.number() <= 0.2
+      add_cell world, x, y, alive
+
+prepopulate_neighbours = |world: World|
+  for cell in world.cells.values()
+    x = cell.x
+    y = cell.y
+
+    for rel_x, rel_y in DIRECTIONS
+      nx = x + rel_x
+      ny = y + rel_y
+      if nx < 0 or ny < 0
+        continue # Out of bounds
+
+      if nx >= world.width or ny >= world.height
+        continue # Out of bounds
+
+      neighbour = cell_at world, nx, ny
+      if neighbour
+        cell.neighbours.push neighbour
+
+export World =
+  @type: 'World'
+
+  @meta new: |width: Number, height: Number| -> World
+    data =
+      tick: 0
+      width: width
+      height: height
+      cells: {}
+
+    world = data.with_meta self
+    populate_cells world
+    prepopulate_neighbours world
+    world
+
+  @meta dotick: ||
+    # First determine the action for all cells
+    for cell in self.cells.values()
+      alive_neighbours = cell.alive_neighbours()
+      # `not a and b` parses as `not (a and b)`
+      if (not cell.alive) and alive_neighbours == 3
+        cell.next_state = true
+      else if alive_neighbours < 2 or alive_neighbours > 3
+        cell.next_state = false
+      else
+        cell.next_state = cell.alive
+
+    # Then execute the determined action for all cells
+    for cell in self.cells.values()
+      cell.alive = cell.next_state
+
+    self.tick += 1
+
+  @meta render: || -> String
+    # The following is slower
+    # rendering = ''
+    # for y in 0..self.height
+    #   for x in 0..self.width
+    #     cell = cell_at self, x, y
+    #     if cell
+    #       rendering = rendering + cell.to_char()
+    #   rendering = rendering + '\n'
+    # rendering
+
+    # The following is slower
+    # rendering = []
+    # for y in 0..self.height
+    #   for x in 0..self.width
+    #     cell = cell_at self, x, y
+    #     if cell
+    #       rendering.push cell.to_char()
+    #   rendering.push '\n'
+    # rendering.to_string()
+
+    # The following is the fastest
+    render_size = self.width * self.height + self.height
+    rendering = []
+    rendering.resize render_size, ''
+    idx = 0
+    for y in 0..self.height
+      for x in 0..self.width
+        cell = cell_at self, x, y
+        if cell
+          rendering[idx] = cell.to_char()
+          idx += 1
+      rendering[idx] = '\n'
+      idx += 1
+    rendering.to_string()

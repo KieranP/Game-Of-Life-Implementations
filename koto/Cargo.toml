@@ -1,0 +1,18 @@
+[package]
+name = "play"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[dependencies]
+koto = "0.16.1"
+koto_random = "0.16.1"
+mimalloc = { version = "0.1", default-features = false }
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+
+[profile.release.package."*"]
+opt-level = 3

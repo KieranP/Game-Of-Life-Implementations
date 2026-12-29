@@ -105,3 +105,4 @@ with a folder in this repo (except SQL).
 | [Inko](https://codeberg.org/inko-lang/inko) | 1,508 | 2026-12-08 | ✅ | ✅ |
 | [Fortran (LFortran)](https://github.com/lfortran/lfortran) | 1,283 | 2026-12-16 | ✅ | ✅ |
 | [R](https://svn.r-project.org/R/) | 1,266 | 2026-10-29 | ✅ | ✅ |
+| [Koto](https://github.com/koto-lang/koto) | 891 | 2026-01-05 | ✅ | ✅ |
