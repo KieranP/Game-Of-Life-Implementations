@@ -1,0 +1,175 @@
+namespace play
+
+priv const DIRECTIONS: [(i32, i32); 8] = [
+  (-1, 1),  (0, 1),  (1, 1),  // above
+  (-1, 0),           (1, 0),  // sides
+  (-1, -1), (0, -1), (1, -1), // below
+]
+
+@derive(Copy)
+priv struct LocationOccupied { x: u32, y: u32 }
+
+pub struct World {
+  pub tick: u32
+  priv width: u32
+  priv height: u32
+  priv cells: Map<str, Cell>
+}
+
+pub fn World.new(width: u32, height: u32) -> World needs { std.sys.Clock } fails { LocationOccupied } {
+  let world = World { tick: 0, width, height, cells: Map.new() }
+
+  world.populate_cells()?
+  world.prepopulate_neighbours()
+  world
+}
+
+pub fn World.tick(mut world: World) {
+  // First determine the action for all cells
+  for i in 0..world.cells.len() {
+    let alive_neighbours = world.cells.values_view()[i].alive_neighbours(world.cells)
+    let cells = world.cells.values_view_mut()
+    if !cells[i].alive && alive_neighbours == 3 {
+      cells[i].next_state = .Some(true)
+    } else if alive_neighbours < 2 || alive_neighbours > 3 {
+      cells[i].next_state = .Some(false)
+    } else {
+      cells[i].next_state = .Some(cells[i].alive)
+    }
+  }
+
+  // Then execute the determined action for all cells
+  let cells = world.cells.values_view_mut()
+  for cell in mut cells {
+    cell.alive = cell.next_state ?? false
+  }
+
+  world.tick += 1
+}
+
+pub fn World.render(world: World) -> str {
+  // The following is slower
+  // let rendering = ""
+  // for y in 0..world.height {
+  //   for x in 0..world.width {
+  //     if world.cell_at(x, y) is .Some(cell) {
+  //       rendering.push_ascii(cell.to_char())
+  //     }
+  //   }
+  //   rendering.push_byte('\n')
+  // }
+  // rendering
+
+  // The following is slower
+  // let rendering: Vec<str> = []
+  // for y in 0..world.height {
+  //   for x in 0..world.width {
+  //     if world.cell_at(x, y) is .Some(cell) {
+  //       let char = ""
+  //       char.push_ascii(cell.to_char())
+  //       rendering.push(char)
+  //     }
+  //   }
+  //   rendering.push("\n")
+  // }
+  // std.text.join(rendering, "")
+
+  // The following is the fastest
+  let render_size = (world.width * world.height + world.height).to_u64()
+  let rendering = std.text.Builder.with_capacity(render_size)
+  for y in 0..world.height {
+    for x in 0..world.width {
+      if world.cell_at(x, y) is .Some(cell) {
+        rendering.push_ascii(cell.to_char())
+      }
+    }
+    rendering.push_byte('\n')
+  }
+  rendering.finish()
+
+  // The following is slower
+  // let render_size = (world.width * world.height + world.height).to_u64()
+  // let rendering = std.bytes.Bytes.zeroed(render_size)
+  // let idx = 0
+  // for y in 0..world.height {
+  //   for x in 0..world.width {
+  //     if world.cell_at(x, y) is .Some(cell) {
+  //       rendering.set(idx, cell.to_char())
+  //       idx += 1
+  //     }
+  //   }
+  //   rendering.set(idx, '\n')
+  //   idx += 1
+  // }
+  // rendering.into_str_lossy()
+}
+
+priv fn World.make_key(x: u32, y: u32) -> str {
+  // The following is the fastest
+  "$x-$y"
+
+  // The following is slower
+  // let key = ""
+  // key.push_u64(x.to_u64())
+  // key.push("-")
+  // key.push_u64(y.to_u64())
+  // key
+
+  // The following is slower
+  // std.text.join(["$x", "$y"], "-")
+}
+
+priv fn World.cell_at(world: World, x: u32, y: u32) -> Option<view Cell> {
+  let key = World.make_key(x, y)
+  world.cells.get_view(key)
+}
+
+priv fn World.populate_cells(mut world: World) needs { std.sys.Clock } fails { LocationOccupied } {
+  let rng = std.rand.seeded(std.sys.Clock.now())
+  for y in 0..world.height {
+    for x in 0..world.width {
+      let alive = rng.unit() <= 0.2
+      let _ = world.add_cell(x, y, alive)?
+    }
+  }
+}
+
+priv fn World.add_cell(mut world: World, x: u32, y: u32, alive: bool = false) -> bool fails { LocationOccupied } {
+  let existing = world.cell_at(x, y)
+  if existing.is_some() {
+    fail LocationOccupied { x, y }
+  }
+
+  let cell = Cell.new(x, y, alive)
+  let key = World.make_key(x, y)
+  world.cells.insert(move key, move cell)
+  true
+}
+
+priv fn World.prepopulate_neighbours(mut world: World) {
+  for i in 0..world.cells.len() {
+    let cell = world.cells.values_view()[i]
+    let x = cell.x.to_i32()
+    let y = cell.y.to_i32()
+
+    for (rel_x, rel_y) in DIRECTIONS {
+      let nx = x + rel_x
+      let ny = y + rel_y
+      if nx < 0 || ny < 0 {
+        continue // Out of bounds
+      }
+
+      let ux = nx.to_u32()
+      let uy = ny.to_u32()
+      if ux >= world.width || uy >= world.height {
+        continue // Out of bounds
+      }
+
+      let key = World.make_key(ux, uy)
+      if world.cells.contains(key) {
+        let cells = world.cells.values_view_mut()
+        cells[i].neighbours.push(move key)
+      }
+    }
+  }
+}

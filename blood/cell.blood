@@ -1,0 +1,48 @@
+namespace play
+
+pub struct Cell {
+  pub x: u32
+  pub y: u32
+  pub alive: bool
+  pub next_state: Option<bool>
+  pub neighbours: Vec<str>
+}
+
+pub fn Cell.new(x: u32, y: u32, alive: bool = false) -> Cell {
+  Cell { x, y, alive, next_state: .None, neighbours: [] }
+}
+
+pub fn Cell.to_char(cell: Cell) -> std.text.Ascii {
+  if cell.alive { 'o' } else { ' ' }
+}
+
+pub fn Cell.alive_neighbours(cell: Cell, cells: Map<str, Cell>) -> u32 {
+  // The following is the fastest
+  cell.neighbours.count { key =>
+    cells.get_view(key) is .Some(neighbour) && neighbour.alive
+  }.to_u32()
+
+  // The following is slower
+  // let alive_neighbours: u32 = 0
+  // for key in cell.neighbours {
+  //   if cells.get_view(key) is .Some(neighbour) {
+  //     if neighbour.alive {
+  //       alive_neighbours += 1
+  //     }
+  //   }
+  // }
+  // alive_neighbours
+
+  // The following is slower
+  // let alive_neighbours: u32 = 0
+  // let count = cell.neighbours.len()
+  // for i in 0..count {
+  //   let key = cell.neighbours[i]
+  //   if cells.get_view(key) is .Some(neighbour) {
+  //     if neighbour.alive {
+  //       alive_neighbours += 1
+  //     }
+  //   }
+  // }
+  // alive_neighbours
+}

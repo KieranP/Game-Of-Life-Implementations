@@ -1,0 +1,4 @@
+Package {
+  name: "play"
+  entry: "play.main"
+}
