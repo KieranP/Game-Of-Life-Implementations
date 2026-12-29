@@ -1,0 +1,185 @@
+use std::collections::HashMap;
+
+use crate::cell::Cell;
+
+const DIRECTIONS = [
+  (-1, 1),  (0, 1),  (1, 1),  // above
+  (-1, 0),           (1, 0),  // sides
+  (-1, -1), (0, -1), (1, -1), // below
+];
+
+struct LocationOccupied {
+  x,
+  y,
+}
+
+impl LocationOccupied {
+  fn message(self) {
+    `LocationOccupied(${self.x}-${self.y})`
+  }
+}
+
+pub struct World {
+  tick,
+  width,
+  height,
+  cells,
+}
+
+impl World {
+  pub fn new(width, height) {
+    let world = Self {
+      tick: 0,
+      width,
+      height,
+      cells: HashMap::with_capacity(width * height),
+    };
+
+    world.populate_cells();
+    world.prepopulate_neighbours();
+
+    world
+  }
+
+  pub fn tick(self) {
+    // First determine the action for all cells
+    for cell in self.cells.values() {
+      let alive_neighbours = cell.alive_neighbours();
+      if !cell.alive && alive_neighbours == 3 {
+        cell.next_state = Some(true);
+      } else if alive_neighbours < 2 || alive_neighbours > 3 {
+        cell.next_state = Some(false);
+      } else {
+        cell.next_state = Some(cell.alive);
+      }
+    }
+
+    // Then execute the determined action for all cells
+    for cell in self.cells.values() {
+      cell.alive = cell.next_state.unwrap_or(false);
+    }
+
+    self.tick += 1;
+  }
+
+  pub fn render(self) {
+    // The following is slower
+    // let rendering = String::new();
+    // for y in 0..self.height {
+    //   for x in 0..self.width {
+    //     if let Some(cell) = self.cell_at(x, y) {
+    //       rendering.push(cell.to_char());
+    //     }
+    //   }
+    //   rendering.push('\n');
+    // }
+    // rendering
+
+    // The following is slower
+    // let rendering = [];
+    // for y in 0..self.height {
+    //   for x in 0..self.width {
+    //     if let Some(cell) = self.cell_at(x, y) {
+    //       rendering.push(cell.to_char());
+    //     }
+    //   }
+    //   rendering.push('\n');
+    // }
+    // rendering.iter().collect::<String>()
+
+    // The following is the fastest
+    let render_size = self.width * self.height + self.height;
+    let rendering = String::with_capacity(render_size);
+    for y in 0..self.height {
+      for x in 0..self.width {
+        if let Some(cell) = self.cell_at(x, y) {
+          rendering.push(cell.to_char());
+        }
+      }
+      rendering.push('\n');
+    }
+    rendering
+
+    // The following is slower
+    // let render_size = self.width * self.height + self.height;
+    // let buffer = Vec::new();
+    // buffer.resize(render_size, 0);
+    // let rendering = Bytes::from_vec(buffer);
+    // let idx = 0;
+    // for y in 0..self.height {
+    //   for x in 0..self.width {
+    //     if let Some(cell) = self.cell_at(x, y) {
+    //       rendering[idx] = cell.to_char().to_i64();
+    //       idx += 1;
+    //     }
+    //   }
+    //   rendering[idx] = b'\n';
+    //   idx += 1;
+    // }
+    // String::from_utf8(rendering).unwrap()
+  }
+
+  fn make_key(x, y) {
+    // The following is the fastest
+    `${x}-${y}`
+
+    // The following is slower
+    // format!("{}-{}", x, y)
+
+    // The following is slower
+    // x.to_string() + "-" + y.to_string()
+
+    // The following is slower
+    // [x.to_string(), "-", y.to_string()].iter().collect::<String>()
+  }
+
+  fn cell_at(self, x, y) {
+    let key = Self::make_key(x, y);
+    self.cells.get(key)
+  }
+
+  fn populate_cells(self) {
+    let rng = rand::WyRand::new();
+    for y in 0..self.height {
+      for x in 0..self.width {
+        let alive = rng.int_range(0, 100) < 20;
+        self.add_cell(x, y, alive);
+      }
+    }
+  }
+
+  fn add_cell(self, x, y, alive) {
+    let existing = self.cell_at(x, y);
+    if existing.is_some() {
+      panic!("{}", LocationOccupied { x, y }.message());
+    }
+
+    let cell = Cell::new(x, y, alive);
+    let key = Self::make_key(x, y);
+    self.cells.insert(key, cell);
+    true
+  }
+
+  fn prepopulate_neighbours(self) {
+    for cell in self.cells.values() {
+      let x = cell.x;
+      let y = cell.y;
+
+      for (rel_x, rel_y) in DIRECTIONS {
+        let nx = x + rel_x;
+        let ny = y + rel_y;
+        if nx < 0 || ny < 0 {
+          continue; // Out of bounds
+        }
+
+        if nx >= self.width || ny >= self.height {
+          continue; // Out of bounds
+        }
+
+        if let Some(neighbour) = self.cell_at(nx, ny) {
+          cell.neighbours.push(neighbour);
+        }
+      }
+    }
+  }
+}

@@ -99,6 +99,7 @@ with a folder in this repo (except SQL).
 | [Haskell (GHC)](https://gitlab.haskell.org/ghc/ghc) | 3,358 | 2026-12-09 | ✅ | ✅ |
 | [Idris 2](https://github.com/idris-lang/Idris2) | 3,153 | 2025-10-31 | ❌ | ✅ |
 | [ChaiScript](https://github.com/ChaiScript/ChaiScript) | 3,144 | 2018-05-29 | ❌ | ✅ |
+| [Rune](https://github.com/rune-rs/rune) | 2,552 | 2026-05-22 | ✅ | ✅ |
 | [Perl](https://github.com/Perl/perl5) | 2,380 | 2026-08-02 | ✅ | ✅ |
 | [Nax](https://github.com/naxlang/nax) | 2,258 | 2026-12-21 | ✅ | ✅ |
 | [Common Lisp (SBCL)](https://sourceforge.net/p/sbcl/sbcl/) | 2,173 | 2026-11-29 | ✅ | ✅ |

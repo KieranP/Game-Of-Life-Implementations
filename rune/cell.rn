@@ -1,0 +1,50 @@
+pub struct Cell {
+  x,
+  y,
+  alive,
+  next_state,
+  neighbours,
+}
+
+impl Cell {
+  pub fn new(x, y, alive) {
+    Self {
+      x,
+      y,
+      alive,
+      next_state: None,
+      neighbours: [],
+    }
+  }
+
+  pub fn to_char(self) {
+    if self.alive { 'o' } else { ' ' }
+  }
+
+  pub fn alive_neighbours(self) {
+    // The following is slower
+    // self.neighbours.iter().filter(|neighbour| neighbour.alive).count()
+
+    // The following is slower
+    // let alive_neighbours = 0;
+    // for neighbour in self.neighbours {
+    //   if neighbour.alive {
+    //     alive_neighbours += 1;
+    //   }
+    // }
+    // alive_neighbours
+
+    // The following is the fastest
+    let alive_neighbours = 0;
+    let count = self.neighbours.len();
+    let i = 0;
+    while i < count {
+      let neighbour = self.neighbours[i];
+      if neighbour.alive {
+        alive_neighbours += 1;
+      }
+      i += 1;
+    }
+    alive_neighbours
+  }
+}
