@@ -74,7 +74,7 @@ with a folder in this repo (except SQL).
 | [Carp](https://github.com/carp-lang/Carp) | 6,142 | 2026-03-28 | ❌ | ✅ |
 | [C3](https://github.com/c3lang/c3c) | 6,110 | 2026-12-09 | ❌ | ✅ |
 | [Red](https://github.com/red/red) | 6,088 | 2025-03-19 | ❌ | ❌ |
-| [Rhai](https://github.com/rhaiscript/rhai) | 5,927 | 2026-12-27 | ❌ | ✅ |
+| [Rhai](https://github.com/rhaiscript/rhai) | 5,927 | 2026-12-27 | ✅ | ✅ |
 | [Groovy](https://github.com/apache/groovy) | 5,507 | 2026-12-19 | ✅ | ✅ |
 | [Hy](https://github.com/hylang/hy) | 5,451 | 2026-07-31 | ❌ | ✅ |
 | [AviatorScript](https://github.com/killme2008/aviatorscript) | 5,258 | 2026-07-20 | ❌ | ✅ |
