@@ -15,3 +15,11 @@ path = "src/safe/main.rs"
 [dependencies]
 itoa = "1"
 rand = "0.10.1"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+
+[profile.release.package."*"]
+opt-level = 3
